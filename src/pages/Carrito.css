@@ -1,0 +1,252 @@
+.carrito-section {
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 0 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.carrito-divisor {
+  border: none;
+  border-top: 1px solid #ddd;
+  margin-bottom: 1.25rem;
+}
+
+.carrito-titulo {
+  margin: 0 0 1rem 0;
+  font-size: 1.5rem;
+  color: #222;
+}
+
+.carrito-vacio {
+  color: #555;
+  background-color: #fafafa;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.carrito-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.carrito-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.carrito-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.carrito-item-nombre {
+  font-weight: 600;
+  color: #222;
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.carrito-item-pu {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.carrito-item-controles {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.carrito-btn-cant {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #222;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.carrito-btn-cant:hover:not(:disabled) {
+  background-color: #f2f2f2;
+}
+
+.carrito-btn-cant:disabled {
+  background-color: #f2f2f2;
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+.carrito-item-cantidad {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+  color: #222;
+}
+
+.carrito-item-subtotal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 115px;
+}
+
+.carrito-subt-label {
+  font-size: 0.75rem;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.carrito-subt-valor {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #b22222;
+}
+
+.carrito-btn-eliminar {
+  background-color: #b22222;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.carrito-btn-eliminar:hover {
+  opacity: 0.88;
+}
+
+.carrito-resumen {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  background-color: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+  box-sizing: border-box;
+}
+
+.carrito-total-box {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.carrito-total-texto {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #222;
+}
+
+.carrito-total-texto span {
+  color: #b22222;
+  margin-left: 0.35rem;
+}
+
+.carrito-acciones {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.carrito-btn-vaciar,
+.carrito-btn-pagar {
+  padding: 0.65rem 1.25rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.carrito-btn-vaciar {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.carrito-btn-pagar {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.carrito-btn-vaciar:hover,
+.carrito-btn-pagar:hover {
+  opacity: 0.9;
+}
+
+/* -------------------
+   RESPONSIVE (TABLET Y MÓVIL)
+   ------------------- */
+
+@media (max-width: 680px) {
+  .carrito-titulo {
+    font-size: 1.3rem;
+  }
+
+  .carrito-item {
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    padding: 0.85rem 0.95rem;
+  }
+
+  .carrito-item-subtotal {
+    align-items: flex-start;
+    min-width: auto;
+  }
+
+  .carrito-btn-eliminar {
+    justify-self: end;
+  }
+
+  .carrito-resumen {
+    align-items: stretch;
+    padding: 0.9rem 1rem;
+  }
+
+  .carrito-total-box {
+    justify-content: space-between;
+  }
+
+  .carrito-total-texto {
+    font-size: 1.1rem;
+  }
+
+  .carrito-acciones {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .carrito-btn-vaciar,
+  .carrito-btn-pagar {
+    width: 100%;
+    text-align: center;
+  }
+}

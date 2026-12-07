@@ -1,8 +1,7 @@
-
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
+import "./Carrito.css";
 
 export default function Carrito() {
   const {
@@ -20,137 +19,106 @@ export default function Carrito() {
     navigate("/pagar", { state: { carrito } });
   };
 
-  
-const formatearMoneda = (numero) => {
-    const num = Math.round(Number(numero)) || 0; 
-    return num.toLocaleString("es-AR", {
-        // Al dejarlo vacío, se usa el formato por defecto del locale, 
-        // que generalmente omite decimales si el número es entero.
-    });
-};
+  const formatearMoneda = (numero) => {
+    const num = Math.round(Number(numero)) || 0;
+    return num.toLocaleString("es-AR");
+  };
+
   return (
-    <div>
-      <hr />
-      <h2>Carrito de Compras</h2>
+    <section className="carrito-section">
+      <hr className="carrito-divisor" />
+      <h2 className="carrito-titulo">Carrito de Compras</h2>
 
       {carrito.length === 0 ? (
-        <p>El carrito está vacío. ¡Añade algunos productos!</p>
+        <p className="carrito-vacio">El carrito está vacío. ¡Añade algunos productos!</p>
       ) : (
         <>
-          {carrito.map((item) => {
-            const precioNum = Number(item.precio) || 0;
-            const cantidadNum = Number(item.cantidad) || 0;
+          <div className="carrito-lista">
+            {carrito.map((item) => {
+              const precioNum = Number(item.precio) || 0;
+              const cantidadNum = Number(item.cantidad) || 0;
+              const subtotalNum = precioNum * cantidadNum;
+              const sinStockMaximo =
+                item.stock !== null &&
+                item.stock !== undefined &&
+                cantidadNum >= Number(item.stock);
 
-            return (
-              <div
-                key={item.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "15px",
-                  padding: "10px",
-                  borderBottom: "1px solid #eee",
-                }}
-              >
-                {/* Nombre y precio unitario */}
-                <span style={{ flexGrow: 1 }}>
-                  {item.titulo} (Precio Unitario: ${formatearMoneda(precioNum)})
-                </span>
+              return (
+                <div key={item.id} className="carrito-item">
+                  <div className="carrito-item-info">
+                    <span className="carrito-item-nombre">{item.nombre}</span>
+                    <span className="carrito-item-pu">
+                      Precio Unitario: ${formatearMoneda(precioNum)}
+                    </span>
+                  </div>
 
-                {/* Controles de cantidad */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                  }}
-                >
-                  <button onClick={() => quitarCantidad(item.id)}>-</button>
-                  <span style={{ fontWeight: "bold" }}>{cantidadNum}</span>
-                  <button onClick={() => agregarCantidad(item.id)}>+</button>
+                  <div className="carrito-item-controles">
+                    <button
+                      type="button"
+                      className="carrito-btn-cant"
+                      onClick={() => quitarCantidad(item.id)}
+                      aria-label="Restar unidad"
+                    >
+                      -
+                    </button>
+                    <span className="carrito-item-cantidad">{cantidadNum}</span>
+                    <button
+                      type="button"
+                      className="carrito-btn-cant"
+                      onClick={() => agregarCantidad(item.id)}
+                      disabled={sinStockMaximo}
+                      aria-label="Sumar unidad"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <div className="carrito-item-subtotal">
+                    <span className="carrito-subt-label">Subtotal</span>
+                    <span className="carrito-subt-valor">
+                      ${formatearMoneda(subtotalNum)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="carrito-btn-eliminar"
+                    onClick={() => eliminarDelCarrito(item.id)}
+                    aria-label="Eliminar producto"
+                  >
+                    X
+                  </button>
                 </div>
-
-                {/* Subtotal calculado directamente */}
-                <span
-                  style={{
-                    fontWeight: "bold",
-                    minWidth: "120px",
-                    textAlign: "right",
-                  }}
-                >
-                  PU: ${precioNum}
-                  SubT: ${formatearMoneda(precioNum * cantidadNum)}
-                </span>
-
-                {/* Botón eliminar */}
-                <button
-                  onClick={() => eliminarDelCarrito(item.id)}
-                  style={{
-                    background: "#dc3545",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "4px",
-                    cursor: "pointer",
-                  }}
-                >
-                  X
-                </button>
-              </div>
-            );
-          })}
-
-          {/* Total Final */}
-          <div
-            style={{
-              marginTop: "20px",
-              padding: "15px",
-              borderTop: "2px solid #333",
-              textAlign: "right",
-            }}
-          >
-            <h3 style={{ margin: "0" }} translate="no">
-              Total FINAL: ${formatearMoneda(total)}
-            </h3>
+              );
+            })}
           </div>
 
-          {/* Botones de acción */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: "10px",
-              marginTop: "10px",
-            }}
-          >
-            <button
-              onClick={vaciarCarrito}
-              style={{
-                padding: "10px 20px",
-                background: "#6c757d",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
-              Vaciar Carrito
-            </button>
-            <button
-              onClick={irAPagar}
-              style={{
-                padding: "10px 20px",
-                background: "#28a745",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
-              Pagar
-            </button>
+          <div className="carrito-resumen">
+            <div className="carrito-total-box">
+              <h3 className="carrito-total-texto" translate="no">
+                Total FINAL: <span>${formatearMoneda(total)}</span>
+              </h3>
+            </div>
+
+            <div className="carrito-acciones">
+              <button
+                type="button"
+                className="carrito-btn-vaciar"
+                onClick={vaciarCarrito}
+              >
+                Vaciar Carrito
+              </button>
+              <button
+                type="button"
+                className="carrito-btn-pagar"
+                onClick={irAPagar}
+              >
+                Pagar
+              </button>
+            </div>
           </div>
         </>
       )}
-    </div>
+    </section>
   );
 }

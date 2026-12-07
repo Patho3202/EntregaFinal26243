@@ -2,8 +2,8 @@
 /* VARIABLES DE COLOR */
 :root {
     --color-navbar-bg: #b22222;
-    --color-text-light: white;
-    --color-logout-bg: white;
+    --color-text-light: #ffffff;
+    --color-logout-bg: #ffffff;
 }
 
 /* -------------------
@@ -11,13 +11,14 @@
    ------------------- */
 
 .navbar {
-    /* Color de fondo rojo (similar a tu código) */
     background-color: var(--color-navbar-bg);
     padding: 12px 20px;
     font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 500;
-    box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.2); /* Añadido un shadow sutil */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* Contenedor Flex principal para distribuir IZQ, CENTRO, DER */
@@ -25,7 +26,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 1200px; /* Limita el ancho del contenido si es necesario */
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 1200px;
     margin: 0 auto;
 }
 
@@ -34,9 +37,9 @@
    ------------------- */
 
 .navbar-logo {
-    height: 40px; /* Altura estándar para el logo, ajusta según el tamaño de tu imagen */
+    height: 40px;
     width: auto;
-    display: block; /* Asegura que la imagen se comporte correctamente */
+    display: block;
 }
 
 /* -------------------
@@ -46,25 +49,27 @@
 .navbar-links {
     list-style: none;
     display: flex;
-    /* Distribuye los links de forma uniforme en el centro */
-    justify-content: center; 
-    gap: 30px; /* Espacio entre los links */
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
     margin: 0;
     padding: 0;
-    /* Esto es clave para centrar y que ocupe el espacio entre logo y auth */
-    flex-grow: 1; 
+    flex-grow: 1;
 }
 
 .navbar-links li {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
 }
 
 .nav-link {
     color: var(--color-text-light);
     text-decoration: none;
-    padding: 8px 12px;
-    border-radius: 4px;
+    padding: 7px 11px;
+    border-radius: 5px;
     transition: background-color 0.2s, opacity 0.2s;
+    white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -72,92 +77,132 @@
 }
 
 /* -------------------
-   3. AUTH (DERECHA)
+   3. AUTH Y CARRITO (DERECHA)
    ------------------- */
 
 .navbar-auth {
-    /* Asegura que este contenedor no se encoja para mantener el espacio a la derecha */
-    min-width: 150px; 
-    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
 }
 
 .auth-user-info {
     display: flex;
     align-items: center;
-    gap: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .user-greeting {
     color: var(--color-text-light);
-    font-size: 1rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
 }
 
 .nav-dashboard {
-    /* Estilo específico para el botón de Dashboard */
     font-weight: 600;
 }
 
 /* Botón Cerrar Sesión */
 .btn-logout {
     background: var(--color-logout-bg);
-    color: var(--color-navbar-bg); /* Texto rojo */
+    color: var(--color-navbar-bg);
     border: none;
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
-    transition: background-color 0.2s;
+    font-size: 0.92rem;
+    transition: background-color 0.2s, transform 0.15s;
+    white-space: nowrap;
 }
 
 .btn-logout:hover {
-    background-color: #eee;
+    background-color: #f0f0f0;
 }
 
-
 /* Carrito */
-
 .nav-carrito {
     position: relative;
-    display: flex;
+    display: inline-flex;
     align-items: center;
 }
 
-.navbar-auth {
-    display: flex;
-    align-items: center;   /* <-- CLAVE: alinea verticalmente */
-    gap: 20px;            /* separación entre carrito e iniciar sesión */
-}
-
-
-/* Contenedor del ícono */
 .carrito-icon-wrapper {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
 }
 
-/* Ícono de carrito */
 .icono-carrito {
     font-size: 22px;
-    color: white;
+    color: var(--color-text-light);
 }
 
-/* Badge / contador */
 .cart-item-count {
     position: absolute;
-    top: -6px;
+    top: -4px;
     right: -6px;
-
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background-color: #556B2F;
-    color: white;
-
+    background-color: #556b2f;
+    color: var(--color-text-light);
     display: flex;
     justify-content: center;
     align-items: center;
-
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: bold;
 }
 
+/* -------------------
+   RESPONSIVE (TABLET Y MÓVIL)
+   ------------------- */
+
+@media (max-width: 900px) {
+    .navbar-container {
+        justify-content: center;
+    }
+
+    .navbar-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 6px 12px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-link {
+        font-size: 0.98rem;
+        padding: 6px 9px;
+    }
+}
+
+@media (max-width: 540px) {
+    .navbar {
+        padding: 10px 12px;
+        font-size: 0.95rem;
+    }
+
+    .navbar-logo {
+        height: 34px;
+    }
+
+    .navbar-auth {
+        gap: 10px;
+    }
+
+    .user-greeting {
+        font-size: 0.88rem;
+    }
+
+    .btn-logout {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+    }
+}

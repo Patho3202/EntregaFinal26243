@@ -1,56 +1,63 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  onSnapshot
+} from 'firebase/firestore';
+import { db } from '../firebase/config';
 
 export const ProductsContext = createContext();
+
+const COLECCION_PRODUCTOS = 'productos';
+
+const parsearNumeroPrecio = (valor) => {
+  if (typeof valor === 'number') return valor;
+  if (!valor) return NaN;
+  const limpio = valor.toString().trim().replace(/\./g, '').replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(limpio)) return NaN;
+  return parseFloat(limpio);
+};
 
 export const ProductsProvider = ({ children }) => {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
-  // Función de validación en el contexto
   const validarProducto = (producto) => {
     const errores = {};
 
-    // nombre
     if (!producto.nombre?.trim()) {
       errores.nombre = 'El nombre es obligatorio.';
     }
 
-    // categoria
-    if (!producto.categoria?.trim()) {
-      errores.categoria = 'La categoría es obligatoria.';
-    }
-
-    // precio
+    const precioNumerico = parsearNumeroPrecio(producto.precio);
     if (!producto.precio?.toString().trim()) {
       errores.precio = 'El precio es obligatorio.';
-    } else {
-      const precioLimpio = producto.precio.toString().replace(/\./g, '').replace(',', '.');
-      const precioNumerico = parseFloat(precioLimpio);
-     
-      if (!/^[\d.,]+$/.test(producto.precio.toString().replace(/\./g, ''))) {
-        errores.precio = 'Solo números, puntos o comas.';
-      } else if (isNaN(precioNumerico)) {
-        errores.precio = 'Precio no válido.';
-      } else if (precioNumerico <= 0) {
-        errores.precio = 'Debe ser mayor a 0.';
-      }
+    } else if (Number.isNaN(precioNumerico) || precioNumerico <= 0) {
+      errores.precio = 'Ingresá un precio válido mayor a 0.';
     }
 
-    // descripción
+    const stockNumerico = Number(producto.stock);
+    if (producto.stock === '' || producto.stock === undefined || producto.stock === null) {
+      errores.stock = 'El stock es obligatorio.';
+    } else if (!Number.isInteger(stockNumerico) || stockNumerico < 0) {
+      errores.stock = 'El stock debe ser un número entero mayor o igual a 0.';
+    }
+
     if (!producto.descripcion?.trim()) {
       errores.descripcion = 'La descripción es obligatoria.';
-    } else if (producto.descripcion.length < 10) {
+    } else if (producto.descripcion.trim().length < 10) {
       errores.descripcion = 'Mínimo 10 caracteres.';
-    } else if (producto.descripcion.length > 250) {
+    } else if (producto.descripcion.trim().length > 250) {
       errores.descripcion = 'Máximo 250 caracteres.';
     }
 
     return errores;
   };
 
-  // Función para validar si el formulario es válido - nombre simplificado
   const validar = (producto) => {
     const errores = validarProducto(producto);
     return {
@@ -60,61 +67,103 @@ export const ProductsProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    const cargarProductos = async () => {
-      try {
-        const respuesta = await fetch('https://productos-api.free.beeceptor.com/productos');
-        if (!respuesta.ok) throw new Error('Error al cargar productos');
-        const datos = await respuesta.json();
-        setProductos(datos);
-      } catch (error) {
-        console.error('Error al cargar productos:', error);
-        setError("Hubo un problema al cargar los productos.");
-      } finally {
+    const colRef = collection(db, COLECCION_PRODUCTOS);
+
+    const unsubscribe = onSnapshot(
+      colRef,
+      (snapshot) => {
+        const listaProductos = snapshot.docs.map((documento) => {
+          const data = documento.data();
+          const ordenNumerico =
+            data.orden !== undefined &&
+            data.orden !== null &&
+            data.orden !== '' &&
+            !Number.isNaN(Number(data.orden))
+              ? Number(data.orden)
+              : 0;
+
+          return {
+            id: documento.id,
+            ...data,
+            orden: ordenNumerico
+          };
+        });
+
+        listaProductos.sort((a, b) => {
+          if (a.orden !== b.orden) {
+            return a.orden - b.orden;
+          }
+          return a.id.localeCompare(b.id);
+        });
+
+        setProductos(listaProductos);
+        setError(null);
+        setCargando(false);
+      },
+      (err) => {
+        console.error('Error al cargar productos desde Firestore:', err);
+        setError('Hubo un problema al cargar los productos.');
         setCargando(false);
       }
-    };
-    cargarProductos();
+    );
+
+    return () => unsubscribe();
   }, []);
 
-   const agregarProducto = async (nuevoProducto) => {
-     try {
-     const respuesta = await fetch('https://productos-api.free.beeceptor.com/productos', {
-       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(nuevoProducto),
-       });
+  const agregarProducto = async (nuevoProducto) => {
+    const colRef = collection(db, COLECCION_PRODUCTOS);
+    const { id, categoria, avatar, ...resto } = nuevoProducto;
 
-      if (!respuesta.ok) throw new Error('Error al agregar el producto');
-       const data = await respuesta.json();
-      setProductos(prev => [...prev, data]);
-      return data;
-    } catch (error) {
-      console.error('Error al agregar producto:', error);
-       throw error;
-    }
+    const maxOrdenActual = productos.reduce((max, item) => {
+      const val = Number(item.orden) || 0;
+      return val > max ? val : max;
+    }, 0);
+
+    const payload = {
+      nombre: resto.nombre.trim(),
+      descripcion: resto.descripcion.trim(),
+      imagen: (resto.imagen || avatar || '').trim(),
+      precio: parsearNumeroPrecio(resto.precio),
+      stock: Number(resto.stock),
+      orden: maxOrdenActual + 1
+    };
+
+    const docRef = await addDoc(colRef, payload);
+    return { id: docRef.id, ...payload };
   };
 
   const editarProducto = async (productoActualizado) => {
-    try {
-      const respuesta = await fetch(`https://productos-api.free.beeceptor.com/productos/${productoActualizado.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(productoActualizado),
-      });
-
-      if (!respuesta.ok) throw new Error('Error al editar el producto');
-
-      const data = await respuesta.json();
-      setProductos(prev =>
-        prev.map(producto =>
-          producto.id === productoActualizado.id ? data : producto
-        )
-      );
-      return data;
-    } catch (error) {
-      console.error('Error al editar producto:', error);
-      throw error;
+    const { id, categoria, avatar, orden, ...resto } = productoActualizado;
+    if (!id) {
+      throw new Error('Falta el ID del producto para editar.');
     }
+
+    const existente = productos.find((item) => String(item.id) === String(id));
+    const ordenAProservar =
+      orden !== undefined && orden !== null && orden !== '' && !Number.isNaN(Number(orden))
+        ? Number(orden)
+        : existente?.orden ?? 0;
+
+    const payload = {
+      nombre: resto.nombre.trim(),
+      descripcion: resto.descripcion.trim(),
+      imagen: (resto.imagen || avatar || '').trim(),
+      precio: parsearNumeroPrecio(resto.precio),
+      stock: Number(resto.stock),
+      orden: ordenAProservar
+    };
+
+    const docRef = doc(db, COLECCION_PRODUCTOS, id);
+    await updateDoc(docRef, payload);
+    return { id, ...payload };
+  };
+
+  const eliminarProducto = async (id) => {
+    if (!id) {
+      throw new Error('Falta el ID del producto para eliminar.');
+    }
+    const docRef = doc(db, COLECCION_PRODUCTOS, id);
+    await deleteDoc(docRef);
   };
 
   return (
@@ -125,15 +174,16 @@ export const ProductsProvider = ({ children }) => {
         error,
         agregarProducto,
         editarProducto,
+        eliminarProducto,
         validarProducto,
         validar
-      }}>
+      }}
+    >
       {children}
     </ProductsContext.Provider>
   );
 };
 
-// Hook personalizado para el contexto
 export const useProducts = () => {
   const context = useContext(ProductsContext);
   if (!context) {
@@ -141,5 +191,3 @@ export const useProducts = () => {
   }
   return context;
 };
-
-

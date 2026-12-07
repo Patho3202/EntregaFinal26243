@@ -1,137 +1,99 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useProducts } from '../context/ProductsContext';
 import Swal from 'sweetalert2';
 
+const estadoInicial = {
+  id: '',
+  nombre: '',
+  imagen: '',
+  descripcion: '',
+  precio: '',
+  stock: '',
+  orden: undefined
+};
+
 function FormularioProducto() {
   const navigate = useNavigate();
   const location = useLocation();
   const { agregarProducto, editarProducto, validar } = useProducts();
- 
-  // Obtener el producto pasado por el state
+
   const productoRecibido = location.state?.producto;
- 
-  // Determina el modo
-  const modo = productoRecibido ? "editar" : "agregar";
- 
-  // Estados del componente
-  const [producto, setProducto] = useState({
-    id: '',
-    nombre: '',
-    categoria: '',
-    avatar: '',
-    descripcion: '',
-    precio: '',
-    stock: '',
-    
-   
-  });
- 
+  const modo = productoRecibido ? 'editar' : 'agregar';
+
+  const [producto, setProducto] = useState(estadoInicial);
   const [errores, setErrores] = useState({});
   const [cargando, setCargando] = useState(false);
 
-  // Cargar datos del producto si estamos en modo editar
   useEffect(() => {
-    if (modo === "editar" && productoRecibido) {
+    if (modo === 'editar' && productoRecibido) {
       setProducto({
-        
-        
-        nombre: productoRecibido.nombre || '',
-        avatar: productoRecibido.avatar || '',
-        descripcion: productoRecibido.descripcion || '',
-        categoria: productoRecibido.categoria || '',
-        stock: productoRecibido.stock || '',
-        precio: productoRecibido.precio || '',
         id: productoRecibido.id || '',
-      
-        
+        nombre: productoRecibido.nombre || '',
+        imagen: productoRecibido.imagen || productoRecibido.avatar || '',
+        descripcion: productoRecibido.descripcion || '',
+        precio: productoRecibido.precio ?? '',
+        stock: productoRecibido.stock ?? '',
+        orden: productoRecibido.orden
       });
+    } else {
+      setProducto(estadoInicial);
     }
   }, [modo, productoRecibido]);
 
-  // f(x) manejarCambios | inputs
   const manejarCambio = (e) => {
     const { name, value } = e.target;
-   
-    // Valida longitud max. descripción
     if (name === 'descripcion' && value.length > 250) return;
-   
-    setProducto(prev => ({ ...prev, [name]: value }));
-   
-    // Limpiar error del campo si existe
+
+    setProducto((prev) => ({ ...prev, [name]: value }));
+
     if (errores[name]) {
-      setErrores(prev => ({ ...prev, [name]: '' }));
+      setErrores((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
-  // f(x) validarFormulario - ahora usa la validación del contexto
-     const validarFormulario = () => {
-     const resultado = validar(producto);
-     setErrores(resultado.errores);
-     return resultado.esValido;
+  const validarFormulario = () => {
+    const resultado = validar(producto);
+    setErrores(resultado.errores);
+    return resultado.esValido;
   };
 
   const manejarEnvio = async (e) => {
     e.preventDefault();
-   
-    // Valida antes de enviar usando el contexto
     if (!validarFormulario()) return;
 
     setCargando(true);
     try {
-      const productoEnviar = {
-        ...producto,
-        precio: producto.precio.toString().replace(',', '.')
-      };
-
-      if (modo === "agregar") {
-        // Usar el contexto para agregar producto
-        const nuevoProducto = await agregarProducto(productoEnviar);
-        //alert(`Producto "${nuevoProducto.titulo}" agregado correctamente con ID: ${nuevoProducto.id}`);
-       Swal.fire({
-                icon: 'success',
-                title: '¡Producto Agregado!',
-                text: `"${nuevoProducto.titulo}" se ha guardado correctamente.Con ID: ${nuevoProducto.id}`,
-                confirmButtonColor: 'darkolivegreen',
-            });
-        // Limpiar formulario después del éxito
-        setProducto({
-          
-          nombre: '',
-          avatar: '',
-          descripcion: '',
-          categoria: '',
-          stock: '',
-          precio: '',
-          
-          
+      if (modo === 'agregar') {
+        const nuevoProducto = await agregarProducto(producto);
+        await Swal.fire({
+          icon: 'success',
+          title: '¡Producto Agregado!',
+          text: `"${nuevoProducto.nombre}" se ha guardado correctamente.`,
+          confirmButtonColor: 'darkolivegreen'
         });
-
-        setTimeout(() => {
-          navigate('/productos');
-        }, 100);
-
+        setProducto(estadoInicial);
+        navigate('/productos');
       } else {
-        // Usar el contexto para editar producto
-        await editarProducto(productoEnviar);
-        alert('Producto actualizado correctamente');
-
-        setTimeout(() => {
-          navigate('/productos');
-        }, 100);
-      }
-     
-      setErrores({});
-     
-    } catch (error) {
-      // Alerta de error personalizada
-        Swal.fire({
-            icon: 'error',
-            title: 'Error de operación',
-            text: `Hubo un problema al ${modo === "editar" ? 'actualizar' : 'agregar'} el producto.`,
-            confirmButtonColor: '#b22222',
+        await editarProducto(producto);
+        await Swal.fire({
+          icon: 'success',
+          title: '¡Producto Actualizado!',
+          text: `"${producto.nombre}" se ha actualizado correctamente.`,
+          confirmButtonColor: 'darkolivegreen'
         });
-     // alert(`Hubo un problema al ${modo === "editar" ? 'actualizar' : 'agregar'} el producto`);
+        navigate('/productos');
+      }
+
+      setErrores({});
+    } catch (error) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de operación',
+        text: `Hubo un problema al ${modo === 'editar' ? 'actualizar' : 'agregar'} el producto.`,
+        confirmButtonColor: '#b22222'
+      });
       console.error('Error:', error);
     } finally {
       setCargando(false);
@@ -139,24 +101,19 @@ function FormularioProducto() {
   };
 
   const cancelarEdicion = () => {
-    if (modo === "editar") {
-      alert('Edición cancelada');
-      navigate('/productos');
-    }
+    navigate('/productos');
   };
 
-  // Renderizado del componente
   return (
     <form onSubmit={manejarEnvio} style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
-      <h2>{modo === "editar" ? 'Editar' : 'Agregar'} Producto</h2>
-     
-      {modo === "editar" && productoRecibido && (
+      <h2>{modo === 'editar' ? 'Editar' : 'Agregar'} Producto</h2>
+
+      {modo === 'editar' && productoRecibido && (
         <p style={{ color: '#666', fontStyle: 'italic' }}>
-          Editando: {productoRecibido.titulo} (ID: {productoRecibido.id})
+          Editando: {productoRecibido.nombre}
         </p>
       )}
-     
-      {/* Campo Nombre */}
+
       <div style={{ marginBottom: '15px' }}>
         <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
           Nombre: *
@@ -178,41 +135,17 @@ function FormularioProducto() {
         {errores.nombre && <p style={{ color: 'red', margin: '5px 0', fontSize: '14px' }}>{errores.nombre}</p>}
       </div>
 
-       {/* Campo Categoría */}
-      <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-          Categoría: *
-        </label>
-        <input
-          type="text"
-          name="categoria"
-          value={producto.categoria}
-          onChange={manejarCambio}
-          disabled={cargando}
-          placeholder="Ej: Notebook, etc."
-          style={{
-            width: '100%',
-            padding: '8px',
-            border: '1px solid #ccc',
-            borderRadius: '4px'
-          }}
-        />
-      </div>
-
-  
-
-     {/* Campo Avatar URL */}
       <div style={{ marginBottom: '15px' }}>
         <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
           Imagen (URL):
         </label>
         <input
           type="text"
-          name="avatar"
-          value={producto.avatar}
+          name="imagen"
+          value={producto.imagen}
           onChange={manejarCambio}
           disabled={cargando}
-          placeholder="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+          placeholder="https://..."
           style={{
             width: '100%',
             padding: '8px',
@@ -222,7 +155,6 @@ function FormularioProducto() {
         />
       </div>
 
-      {/* Campo Descripción */}
       <div style={{ marginBottom: '20px' }}>
         <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
           Descripción: *
@@ -243,11 +175,7 @@ function FormularioProducto() {
             resize: 'vertical'
           }}
         />
-        <div style={{
-          fontSize: '12px',
-          color: producto.descripcion.length > 250 ? 'red' : '#666',
-          marginTop: '5px'
-        }}>
+        <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
           {producto.descripcion.length}/250 caracteres
         </div>
         {errores.descripcion && (
@@ -255,12 +183,8 @@ function FormularioProducto() {
         )}
       </div>
 
-     
-
- 
-      {/* Campo stock*/}
       <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}translate="no" >
+        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }} translate="no">
           Stock: *
         </label>
         <input
@@ -278,13 +202,9 @@ function FormularioProducto() {
             borderRadius: '4px'
           }}
         />
-        <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-          
-        </div>
         {errores.stock && <p style={{ color: 'red', margin: '5px 0', fontSize: '14px' }}>{errores.stock}</p>}
       </div>
- 
-      {/* Campo Precio */}
+
       <div style={{ marginBottom: '15px' }}>
         <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
           Precio: *
@@ -295,7 +215,7 @@ function FormularioProducto() {
           value={producto.precio}
           onChange={manejarCambio}
           disabled={cargando}
-          placeholder="Ej: 40.000"
+          placeholder="Ej: 40000"
           inputMode="decimal"
           style={{
             width: '100%',
@@ -304,13 +224,8 @@ function FormularioProducto() {
             borderRadius: '4px'
           }}
         />
-        <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-          Formato sin punto de miles.
-        </div>
         {errores.precio && <p style={{ color: 'red', margin: '5px 0', fontSize: '14px' }}>{errores.precio}</p>}
       </div>
-
-     
 
       <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
         <button
@@ -328,12 +243,12 @@ function FormularioProducto() {
           }}
         >
           {cargando
-            ? (modo === "editar" ? 'Actualizando...' : 'Agregando...')
-            : (modo === "editar" ? 'Confirmar Cambios' : 'Agregar Producto')
+            ? (modo === 'editar' ? 'Actualizando...' : 'Agregando...')
+            : (modo === 'editar' ? 'Confirmar Cambios' : 'Agregar Producto')
           }
         </button>
-       
-        {modo === "editar" && (
+
+        {modo === 'editar' && (
           <button
             type="button"
             onClick={cancelarEdicion}
@@ -351,8 +266,10 @@ function FormularioProducto() {
           </button>
         )}
       </div>
-     
+
       <p>(*) Campos obligatorios</p>
     </form>
   );
-} export default FormularioProducto;
+}
+
+export default FormularioProducto;
